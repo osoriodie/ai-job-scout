@@ -1,5 +1,7 @@
 # 🎯 AI Job Scout
 
+▶️ **Probala online:** https://ai-job-scout-diego.streamlit.app
+
 Prototipo de agente de IA que busca ofertas remotas, analiza qué tan bien encajan con tu CV y redacta un mensaje de postulación.
 
 ## El problema
