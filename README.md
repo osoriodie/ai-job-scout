@@ -5,6 +5,9 @@ Prototipo de agente de IA que busca ofertas remotas, analiza qué tan bien encaj
 ## El problema
 Buscar trabajo implica leer muchas ofertas, estimar a ojo cuáles encajan y escribir un mensaje distinto para cada una.
 
+## Probalo sin API key
+El botón **Ver ejemplo** muestra resultados ficticios, para ver cómo funciona sin configurar nada.
+
 ## Qué hace
 - Trae ofertas remotas desde [Remote OK](https://remoteok.com).
 - Filtra por rol, palabras clave y país o región.

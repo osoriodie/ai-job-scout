@@ -204,7 +204,75 @@ def evaluate_job(provider: str, api_key: str, cv_text: str, job: dict, lang: str
     return evaluate_with_anthropic(api_key, prompt)
 
 
+# ---------------- MODO DEMO: datos ficticios, sin API key ----------------
+DEMO_RESULTS = [
+    {
+        "Score": 82,
+        "Puesto": "Associate Product Manager (ejemplo)",
+        "Empresa": "Empresa Ficticia Pagos",
+        "Fit": "El perfil combina formación en IA con interés en producto, que es lo que pide el rol.",
+        "Gaps": "Falta mostrar experiencia priorizando un backlog con usuarios reales.",
+        "Mensaje sugerido": "Hola, vi la búsqueda de Associate PM. Estudio IA y armé un agente que analiza ofertas laborales. ¿Podemos conversar?",
+        "Link": "",
+    },
+    {
+        "Score": 64,
+        "Puesto": "Junior Project Manager (ejemplo)",
+        "Empresa": "Estudio Imaginario",
+        "Fit": "Hay buena base técnica, aunque el rol está más enfocado en gestión de plazos y clientes.",
+        "Gaps": "Conviene reforzar metodologías ágiles y herramientas como Jira.",
+        "Mensaje sugerido": "Hola, me interesa el puesto de Junior PM. Tengo base técnica y ganas de crecer en gestión. ¿Les envío mi CV?",
+        "Link": "",
+    },
+]
+
+
+def show_results(results: list[dict]) -> None:
+    """Muestra la tabla, los mensajes sugeridos y la descarga en CSV."""
+    results.sort(key=lambda x: x["Score"], reverse=True)
+
+    # Tabla resumen en Markdown puro (evita el error de pandas/st.dataframe)
+    st.subheader("📊 Resumen de ofertas")
+    tabla_md = "| Score | Puesto | Empresa | Fit | Oferta |\n"
+    tabla_md += "| :---: | :--- | :--- | :--- | :---: |\n"
+    for row in results:
+        oferta = f"[Ver oferta]({row['Link']})" if row["Link"] else "Ejemplo"
+        fit_corto = str(row["Fit"]).replace("|", "-").replace("\n", " ")
+        tabla_md += f"| **{row['Score']}/100** | {row['Puesto']} | {row['Empresa']} | {fit_corto} | {oferta} |\n"
+    st.markdown(tabla_md)
+
+    # Detalle expandible con mensaje listo para copiar
+    st.subheader("📩 Mensajes de postulación sugeridos")
+    for row in results:
+        with st.expander(
+            f"[{row['Score']}/100] {row['Puesto']} – {row['Empresa']}"
+        ):
+            st.markdown(f"**Por qué encaja:** {row['Fit']}")
+            st.markdown(f"**Gaps a cuidar:** {row['Gaps']}")
+            if row["Link"]:
+                st.markdown(f"**Link:** {row['Link']}")
+            st.code(row["Mensaje sugerido"], language=None)
+
+    # Exportar CSV sin pandas
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=results[0].keys())
+    writer.writeheader()
+    writer.writerows(results)
+    csv_bytes = output.getvalue().encode("utf-8")
+
+    st.download_button(
+        "⬇️ Descargar resultados en CSV",
+        data=csv_bytes,
+        file_name="job_scout_results.csv",
+        mime="text/csv",
+    )
+
+
 # ---------------- EJECUCIÓN ----------------
+if st.button("👀 Ver ejemplo (sin API key)", use_container_width=True):
+    st.info("Modo demo: las empresas, puestos, puntajes y mensajes son ficticios. No se consulta ninguna IA.")
+    show_results([dict(row) for row in DEMO_RESULTS])
+
 if st.button(
     "🚀 Buscar y analizar ofertas", type="primary", use_container_width=True
 ):
@@ -258,38 +326,4 @@ if st.button(
     progress.empty()
 
     if results:
-        results.sort(key=lambda x: x["Score"], reverse=True)
-
-        # Tabla resumen en Markdown puro (evita el error de pandas/st.dataframe)
-        st.subheader("📊 Resumen de ofertas")
-        tabla_md = "| Score | Puesto | Empresa | Fit | Oferta |\n"
-        tabla_md += "| :---: | :--- | :--- | :--- | :---: |\n"
-        for row in results:
-            fit_corto = str(row["Fit"]).replace("|", "-").replace("\n", " ")
-            tabla_md += f"| **{row['Score']}/100** | {row['Puesto']} | {row['Empresa']} | {fit_corto} | [Ver oferta]({row['Link']}) |\n"
-        st.markdown(tabla_md)
-
-        # Detalle expandible con mensaje listo para copiar
-        st.subheader("📩 Mensajes de postulación sugeridos")
-        for row in results:
-            with st.expander(
-                f"[{row['Score']}/100] {row['Puesto']} – {row['Empresa']}"
-            ):
-                st.markdown(f"**Por qué encaja:** {row['Fit']}")
-                st.markdown(f"**Gaps a cuidar:** {row['Gaps']}")
-                st.markdown(f"**Link:** {row['Link']}")
-                st.code(row["Mensaje sugerido"], language=None)
-
-        # Exportar CSV sin pandas
-        output = io.StringIO()
-        writer = csv.DictWriter(output, fieldnames=results[0].keys())
-        writer.writeheader()
-        writer.writerows(results)
-        csv_bytes = output.getvalue().encode("utf-8")
-
-        st.download_button(
-            "⬇️ Descargar resultados en CSV",
-            data=csv_bytes,
-            file_name="job_scout_results.csv",
-            mime="text/csv",
-        )
+        show_results(results)
